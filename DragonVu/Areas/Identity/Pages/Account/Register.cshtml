@@ -60,10 +60,17 @@
 										class="form-select phone-code" style="height:calc(3.5rem + calc(var(--bs-border-width) * 2))"
 										asp-items="Model.CountryCodes">
 								</select>
-
 							</div>
 						</div>
 
+						<!-- College -->
+						<div class="form-floating mb-3">
+							<select asp-for="Input.CollegeId" class="form-select" asp-items="Model.Colleges">
+								<option value="">اختر الكلية</option>
+							</select>
+							<label asp-for="Input.CollegeId">الكلية</label>
+							<span asp-validation-for="Input.CollegeId" class="text-danger"></span>
+						</div>
 
 
 
@@ -74,6 +81,7 @@
 							<span asp-validation-for="Input.Password" class="text-danger"></span>
 						</div>
 
+						
 
 
 						<button id="registerSubmit" type="submit" class="w-100 btn btn-lg btn-primary">إنشاء حساب</button>

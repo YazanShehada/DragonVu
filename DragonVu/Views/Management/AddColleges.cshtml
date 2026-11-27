@@ -1,0 +1,127 @@
+﻿@using DragonVu.Application.Features.Colleges.Response
+@model College
+
+@* @{
+//     ViewData["Title"] = "College";
+// } *@
+
+
+<div class="d-flex justify-content-center align-items-center mt-4">
+    <div class="card p-4" style=" max-width: 800px; width: 100%;">
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show text-center mt-3" role="alert">
+                @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show text-center mt-3" role="alert">
+                @TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        <h2 class="mb-4 text-center">إضافة كلية جديدة</h2>
+        <div class="mb-3">
+            <div class="table-responsive mt-3">
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th style="background-color:#348ceb">اسم الكلية</th>
+                            <th style="background-color:#348ceb">حذف</th>
+                            <th style="background-color:#348ceb"> تعديل</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            var Colleges = ViewBag.Colleges as List<CollegeResponse>;
+
+                            if (Colleges != null && Colleges.Any())
+                            {
+                                foreach (var college in Colleges)
+                                {
+                                    <tr>
+                                        <td class="fw-semibold">@college.Name</td>
+                                        <td>
+                                            <form asp-controller="Management"
+                                                  asp-action="DeleteCollege"
+                                                  asp-route-id="@college.Id"
+                                                  method="post"
+                                                  onsubmit="return confirm('هل أنت متأكد من الحذف؟');">
+
+                                                <button type="submit" class="btn btn-danger">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                        <td>
+                                            <button type="button"
+                                                    class="btn btn-warning btn-sm edit-btn"
+                                                    data-id="@college.Id"
+                                                    data-name="@college.Name">
+                                                تعديل
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="3" class="text-muted">
+                                        لا توجد كليات حالياً
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+
+        <form id="CollegeForm" asp-action="AddColleges" method="post">
+            <input type="hidden" asp-for="Id" id="CollegeId" />
+         
+
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label">اسم الكلية</label>
+                <input asp-for="Name" type="text" class="form-control" required />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            
+            <button type="submit" id="submitBtn" class="btn btn-primary w-100">حفظ</button>
+            <button type="button" class="btn btn-secondary w-100 mt-2" onclick="resetForm()">إلغاء التعديل</button>
+            
+        </form>
+    </div>
+</div>
+
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const collegeForm = document.getElementById('CollegeForm');
+        const addCollegeUrl = '@Url.Action("AddColleges", "Management")';
+        const updateCollegeUrl = '@Url.Action("UpdateCollege", "Management")';
+
+        document.querySelectorAll('.edit-btn').forEach(btn => {
+            btn.addEventListener('click', function () {
+                document.getElementById('CollegeId').value = this.dataset.id;
+                document.getElementById('Name').value = this.dataset.name;
+
+                collegeForm.action = updateCollegeUrl;
+                document.getElementById('submitBtn').textContent = 'تعديل';
+            });
+        });
+
+        function resetForm() {
+            collegeForm.reset();
+            document.getElementById('CollegeId').value = '';
+            collegeForm.action = addCollegeUrl;
+            document.getElementById('submitBtn').textContent = 'حفظ';
+        }
+    </script>
+}

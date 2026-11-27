@@ -1,4 +1,8 @@
-﻿using DragonVu.Application.Features.Questions.Command.ReviewQuestion;
+﻿using DragonVu.Application.Features.Colleges.Command.DeleteCollege;
+using DragonVu.Application.Features.Colleges.Command.AddCollege;
+using DragonVu.Application.Features.Colleges.Command.UpdateCollege;
+using DragonVu.Application.Features.Colleges.Query.GetColleges;
+using DragonVu.Application.Features.Questions.Command.ReviewQuestion;
 using DragonVu.Application.Features.Questions.Command.ReviewQuestionDeletion;
 using DragonVu.Application.Features.Questions.Command.UpdateQuestion;
 using DragonVu.Application.Features.Questions.Queries.GetApprovedQuestions;
@@ -9,6 +13,7 @@ using DragonVu.Application.Features.Statistics.Queries.GetManageUsers;
 using DragonVu.Application.Features.Statistics.Queries.GetStatistics;
 using DragonVu.Application.Features.Subjects.Command.AddSubject;
 using DragonVu.Application.Features.Subjects.Command.DeleteSubject;
+using DragonVu.Application.Features.Subjects.Command.UpdateSubject;
 using DragonVu.Application.Features.Subjects.Queries.GetSubjects;
 using DragonVu.Application.Features.Users.Command.AdminResetPassword;
 using DragonVu.Application.Features.Users.Command.AssignRole;
@@ -96,6 +101,11 @@ namespace DragonVu.Controllers
         {
             ViewBag.Subjects = await _queryMediator.QueryAsync(new GetSubjectsQuery());
 
+            var colleges = await _queryMediator.QueryAsync(new GetCollegesQuery());
+            ViewBag.Colleges = colleges
+                .Select(c => new SelectListItem(c.Name, c.Id.ToString()))
+                .ToList();
+
             return View();
         }
 
@@ -103,14 +113,30 @@ namespace DragonVu.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AddSubjects(Subject subject)
         {
-            if (!ModelState.IsValid)
-            {
-                return View(subject);
-            }
+            ViewBag.Subjects = await _queryMediator.QueryAsync(new GetSubjectsQuery());
+
+            var colleges = await _queryMediator.QueryAsync(new GetCollegesQuery());
+            ViewBag.Colleges = colleges
+                .Select(c => new SelectListItem(c.Name, c.Id.ToString()))
+                .ToList();
 
             await _commandMediator.SendAsync(
-                new AddSubjectCommand(subject.Id, subject.Name, subject.Year));
+                new AddSubjectCommand(subject.Id, subject.Name,  subject.Year , subject.CollegeId));
 
+            TempData["SuccessMessage"] = "تم إضافة المادة بنجاح";
+            return RedirectToAction("AddSubjects");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateSubject(int id, string name, int year, int? collegeId)
+        {
+            var command = new UpdateSubjectCommand(id, name, year, collegeId);
+            var result = await _commandMediator.SendAsync(command);
+            if (result == true)
+                TempData["SuccessMessage"] = "تم تحديث المادة بنجاح";
+            else if (result == false)
+                TempData["ErrorMessage"] = "حدث مشكلة اثناء تحديث المادة";
             return RedirectToAction("AddSubjects");
         }
 
@@ -284,6 +310,50 @@ namespace DragonVu.Controllers
             else if (result == false)
                 TempData["ErrorMessage"] = "حدث مشكلة اثناء تغيير كلمة المرور";
             return View();
+        }
+
+        public async Task<IActionResult> AddColleges()
+        {
+            ViewBag.Colleges = await _queryMediator.QueryAsync(new GetCollegesQuery());
+            return View();
+        }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddColleges(string Name)
+        {
+             var command = new AddCollegeCommand(Name);
+            var result = await _commandMediator.SendAsync(command);
+            if (result == true)
+                TempData["SuccessMessage"] = "تم إضافة الكلية بنجاح";
+            else if (result == false)
+                TempData["ErrorMessage"] = "حدث مشكلة اثناء إضافة الكلية";
+            return RedirectToAction("AddColleges");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateCollege(int id , string name)
+        {
+            var command = new UpdateCollegeCommand(id, name);
+            var result = await _commandMediator.SendAsync(command);
+            if (result == true)
+                TempData["SuccessMessage"] = "تم تحديث الكلية بنجاح";
+            else if (result == false)
+                TempData["ErrorMessage"] = "حدث مشكلة اثناء تحديث الكلية";
+            return RedirectToAction("AddColleges");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteCollege(int  id)
+        {
+            var command = new DeleteCollegeCommand(id);
+            var result = await _commandMediator.SendAsync(command);
+            if (result == true)
+                TempData["SuccessMessage"] = "تم حذف الكلية بنجاح";
+            else if (result == false)
+                TempData["ErrorMessage"] = "حدث مشكلة اثناء حذف الكلية";
+            return RedirectToAction("AddColleges");
         }
     }
 }

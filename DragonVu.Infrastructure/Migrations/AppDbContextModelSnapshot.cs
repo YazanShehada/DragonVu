@@ -17,7 +17,7 @@ namespace DragonVu.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.12")
+                .HasAnnotation("ProductVersion", "10.0.13")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -28,6 +28,9 @@ namespace DragonVu.Migrations
                         .HasColumnType("nvarchar(450)");
 
                     b.Property<int>("AccessFailedCount")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CollegeId")
                         .HasColumnType("int");
 
                     b.Property<string>("ConcurrencyStamp")
@@ -86,6 +89,8 @@ namespace DragonVu.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CollegeId");
+
                     b.HasIndex("NormalizedEmail")
                         .HasDatabaseName("EmailIndex");
 
@@ -95,6 +100,23 @@ namespace DragonVu.Migrations
                         .HasFilter("[NormalizedUserName] IS NOT NULL");
 
                     b.ToTable("AspNetUsers", (string)null);
+                });
+
+            modelBuilder.Entity("DragonVu.Models.College", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Colleges");
                 });
 
             modelBuilder.Entity("DragonVu.Models.Question", b =>
@@ -209,6 +231,9 @@ namespace DragonVu.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("CollegeId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
@@ -220,6 +245,8 @@ namespace DragonVu.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CollegeId");
 
                     b.ToTable("subjects");
                 });
@@ -384,6 +411,15 @@ namespace DragonVu.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("DragonVu.Models.ApplicationUser", b =>
+                {
+                    b.HasOne("DragonVu.Models.College", "College")
+                        .WithMany("Users")
+                        .HasForeignKey("CollegeId");
+
+                    b.Navigation("College");
+                });
+
             modelBuilder.Entity("DragonVu.Models.Question", b =>
                 {
                     b.HasOne("DragonVu.Models.Subject", "Subject")
@@ -412,6 +448,15 @@ namespace DragonVu.Migrations
                     b.Navigation("Subject");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("DragonVu.Models.Subject", b =>
+                {
+                    b.HasOne("DragonVu.Models.College", "College")
+                        .WithMany()
+                        .HasForeignKey("CollegeId");
+
+                    b.Navigation("College");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -463,6 +508,11 @@ namespace DragonVu.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("DragonVu.Models.College", b =>
+                {
+                    b.Navigation("Users");
                 });
 
             modelBuilder.Entity("DragonVu.Models.Subject", b =>

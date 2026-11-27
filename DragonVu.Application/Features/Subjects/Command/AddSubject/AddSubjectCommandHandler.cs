@@ -24,6 +24,7 @@ public sealed class AddSubjectCommandHandler : ICommandHandler<AddSubjectCommand
         {
             Id = command.Id,
             Name = command.Name,
+            CollegeId = command.CollegeId,
             Year = command.Year,
             CreatedAt = DateTime.Now
         };

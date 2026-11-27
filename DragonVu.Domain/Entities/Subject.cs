@@ -9,6 +9,11 @@ namespace DragonVu.Models
         public int Id { get; set; }
         [Required]
         public string Name { get; set; } = null!;
+        
+        public int? CollegeId { get; set; }
+
+        [ValidateNever]
+        public College? College { get; set; }
         // السنة (1 أو 2 حالياً)
         public int Year { get; set; }
         [ValidateNever]

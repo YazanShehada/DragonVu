@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
+﻿using DragonVu.Enums;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using System.ComponentModel.DataAnnotations;
 
 namespace DragonVu.Models
@@ -9,7 +10,7 @@ namespace DragonVu.Models
         public int Id { get; set; }
         [Required]
         public string Name { get; set; } = null!;
-        
+
         public int? CollegeId { get; set; }
 
         [ValidateNever]

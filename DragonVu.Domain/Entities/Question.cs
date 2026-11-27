@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
+﻿using DragonVu.Enums;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using System.ComponentModel.DataAnnotations;
 
 namespace DragonVu.Models
@@ -32,6 +33,8 @@ namespace DragonVu.Models
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         public QuestionStatus Status { get; set; } = QuestionStatus.PendingAdd;
+
+        public QuizType? QuizType { get; set; }
 
         public string? CreatedById { get; set; }
 

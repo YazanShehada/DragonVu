@@ -97,8 +97,8 @@ public sealed class SubmitQuizStepCommandHandler
             Score = model.Score,
             CreatedAt = DateTime.Now,
             Name = command.Name,
-            UserName = command.UserName
-            
+            UserName = command.UserName,
+            QuizType = Enums.QuizType.Quick
         };
 
         _context.Add(result);

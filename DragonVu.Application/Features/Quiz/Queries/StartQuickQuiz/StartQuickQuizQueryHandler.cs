@@ -1,5 +1,6 @@
 using DragonVu.Application.Features.Quiz.Responses;
 using DragonVu.Data;
+using DragonVu.Models;
 using LiteBus.Queries.Abstractions;
 using Microsoft.EntityFrameworkCore;
 
@@ -22,7 +23,7 @@ public sealed class StartQuickQuizQueryHandler
         CancellationToken cancellationToken = default)
     {
         var questionIds = await _context.questions
-            .Where(q => q.SubjectId == query.SubjectId)
+            .Where(q => q.SubjectId == query.SubjectId && q.Status == QuestionStatus.Approved)
             .OrderBy(q => Guid.NewGuid())
             .Take(QuestionCount)
             .Select(q => q.Id)
@@ -34,7 +35,7 @@ public sealed class StartQuickQuizQueryHandler
         }
 
         var firstQuestion = await _context.questions
-            .FirstAsync(q => q.Id == questionIds[0], cancellationToken);
+            .FirstAsync(q => q.Id == questionIds[0] && q.Status == QuestionStatus.Approved, cancellationToken);
 
         return new StepQuizVM
         {

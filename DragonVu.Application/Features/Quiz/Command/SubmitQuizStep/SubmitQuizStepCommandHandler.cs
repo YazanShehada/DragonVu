@@ -33,7 +33,7 @@ public sealed class SubmitQuizStepCommandHandler
 
         var questionId = model.QuestionIds[model.CurrentIndex];
         var question = await _context.questions
-            .FirstOrDefaultAsync(q => q.Id == questionId, cancellationToken);
+            .FirstOrDefaultAsync(q => q.Id == questionId && q.Status == QuestionStatus.Approved, cancellationToken);
 
         if (question is null)
         {
@@ -76,7 +76,7 @@ public sealed class SubmitQuizStepCommandHandler
         }
 
         model.CurrentQuestion = await _context.questions
-            .FirstAsync(q => q.Id == model.QuestionIds[model.CurrentIndex], cancellationToken);
+            .FirstAsync(q => q.Id == model.QuestionIds[model.CurrentIndex] && q.Status == QuestionStatus.Approved, cancellationToken);
 
         model.ShowHint = false;
         model.Hint = string.Empty;
@@ -98,6 +98,7 @@ public sealed class SubmitQuizStepCommandHandler
             CreatedAt = DateTime.Now,
             Name = command.Name,
             UserName = command.UserName
+            
         };
 
         _context.Add(result);

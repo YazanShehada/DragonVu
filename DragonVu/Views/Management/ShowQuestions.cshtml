@@ -40,8 +40,9 @@
                     }
 
                     <div class="mb-3 text-center">
-                        <label>رقم السؤال: @q.Id</label>
-                        <label class="mb-2">حالة السؤال: @q.Status.ToString()</label>
+                        <label>رقم السؤال: <strong class="text-dark">@q.Id</strong> </label>
+                        <label class="mb-2">حالة السؤال:  <strong class="text-dark">@q.Status.ToString() </strong></label>
+                        <p class="mb-2">نوع الاختبار: <strong class="text-dark">@q.QuizType.ToString()</strong></p>
                         <div class="mb-2 text-center">
                             <span class="fw-bold">نص السؤال : </span>
                             <p>@q.Text</p>
@@ -153,6 +154,29 @@
                                 <option value="">-- اختر المادة --</option>
                             </select>
                         </div>
+
+                        <!-- نوع الكويز -->
+                        <div class="mb-3">
+                            <label class="form-label">نوع الكويز</label>
+                            @{
+                                var quizTypeString = q.QuizType?.ToString() ?? string.Empty;
+                                var quizTypeIntString = q.QuizType is Enum e ? Convert.ToInt32(e).ToString() : string.Empty;
+
+                                var quizItems = ((IEnumerable<SelectListItem>)ViewBag.QuizTypes)
+                                    .Select(x => new SelectListItem
+                                    {
+                                        Value = x.Value,
+                                        Text = x.Text,
+                                        Selected = !string.IsNullOrEmpty(quizTypeString) &&
+                                                   (x.Value == quizTypeString || x.Value == quizTypeIntString)
+                                    });
+                            }
+
+                            <select name="QuizType" required class="form-select" asp-items="quizItems">
+                                <option value="">-- اختر نوع الكويز --</option>
+                            </select>
+                        </div>
+
                         @*text question*@
                         <div class="mb-3">
                             <label name="Text" class="form-label"> <i class="bi bi-card-text"></i> نص السؤال (اختياري) : </label>

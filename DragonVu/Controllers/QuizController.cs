@@ -7,6 +7,7 @@ using DragonVu.Application.Features.Quiz.Command.SubmitQuizStep;
 using DragonVu.Application.Features.Quiz.Queries.StartQuickQuiz;
 using DragonVu.Application.Features.Quiz.Responses;
 using DragonVu.Application.Features.Subjects.Queries.GetSubjects;
+using DragonVu.Enums;
 using DragonVu.Models;
 using LiteBus.Commands.Abstractions;
 using LiteBus.Queries.Abstractions;
@@ -41,6 +42,10 @@ namespace DragonVu.Controllers
         {
             await SetSubjectsViewBagAsync();
 
+             ViewBag.QuizTypes = Enum.GetValues<QuizType>()
+            .Select(t => new SelectListItem(t.ToString(), ((int)t).ToString()))
+            .ToList();
+
             return View(new Question());
         }
 
@@ -57,6 +62,7 @@ namespace DragonVu.Controllers
 
             var result = await _commandMediator.SendAsync(new AddQuestionCommand(
                 question.SubjectId,
+                question.QuizType,
                 question.Text,
                 question.AnswerA,
                 question.AnswerB,
@@ -90,6 +96,10 @@ namespace DragonVu.Controllers
             var questions = await _queryMediator.QueryAsync(
                 new GetQuestionsForEditingQuery(_userManager.GetUserId(User)!, SubjectId));
 
+            ViewBag.QuizTypes = Enum.GetValues<QuizType>()
+           .Select(t => new SelectListItem(t.ToString(), ((int)t).ToString()))
+           .ToList();
+
             return View(questions);
         }
 
@@ -99,6 +109,7 @@ namespace DragonVu.Controllers
         public async Task<IActionResult> EditQuestion(
             int Id,
             int SubjectId,
+            QuizType QuizType,
             int CorrectAnswer,
             string? Text,
             string? AnswerA,
@@ -113,6 +124,7 @@ namespace DragonVu.Controllers
                 _userManager.GetUserId(User)!,
                 User.IsInRole("Editor"),
                 SubjectId,
+                QuizType,
                 CorrectAnswer,
                 Text,
                 AnswerA,

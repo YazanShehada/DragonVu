@@ -37,7 +37,7 @@ public sealed class UpdateQuestionCommandHandler
         {
             question.SubjectId = command.SubjectId;
         }
-
+        question.QuizType = command.QuizType;
         question.AnswerA = command.AnswerA;
         question.AnswerB = command.AnswerB;
         question.AnswerC = command.AnswerC;

@@ -90,6 +90,13 @@ public sealed class SubmitQuizStepCommandHandler
         StepQuizVM model,
         CancellationToken cancellationToken)
     {
+        var averageScore = await _context.results
+        .Where(r => r.UserId == command.UserId)   // كويزات المستخدم نفسه
+        .Select(r => (double?)r.Score)            // الدرجات الفعلية، لا TotalScore
+        .AverageAsync(cancellationToken) ?? model.Score; // أول كويز: درجته هو
+
+
+
         var result = new Result
         {
             UserId = command.UserId,
@@ -98,7 +105,8 @@ public sealed class SubmitQuizStepCommandHandler
             CreatedAt = DateTime.Now,
             Name = command.Name,
             UserName = command.UserName,
-            QuizType = Enums.QuizType.Quick
+            QuizType = Enums.QuizType.Quick,
+            TotalScore = (int)Math.Round(averageScore)
         };
 
         _context.Add(result);

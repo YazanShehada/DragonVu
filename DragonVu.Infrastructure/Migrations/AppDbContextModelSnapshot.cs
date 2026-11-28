@@ -418,7 +418,8 @@ namespace DragonVu.Migrations
                 {
                     b.HasOne("DragonVu.Models.College", "College")
                         .WithMany("Users")
-                        .HasForeignKey("CollegeId");
+                        .HasForeignKey("CollegeId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("College");
                 });
@@ -457,7 +458,8 @@ namespace DragonVu.Migrations
                 {
                     b.HasOne("DragonVu.Models.College", "College")
                         .WithMany()
-                        .HasForeignKey("CollegeId");
+                        .HasForeignKey("CollegeId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("College");
                 });

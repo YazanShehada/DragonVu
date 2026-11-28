@@ -37,6 +37,7 @@ public sealed class AddQuestionCommandHandler
         var question = new Question
         {
             SubjectId = command.SubjectId,
+            QuizType = command.QuizType,
             Text = command.Text,
             AnswerA = command.AnswerA,
             AnswerB = command.AnswerB,

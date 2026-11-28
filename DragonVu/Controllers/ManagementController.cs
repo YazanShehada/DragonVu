@@ -1,5 +1,5 @@
-﻿using DragonVu.Application.Features.Colleges.Command.DeleteCollege;
-using DragonVu.Application.Features.Colleges.Command.AddCollege;
+﻿using DragonVu.Application.Features.Colleges.Command.AddCollege;
+using DragonVu.Application.Features.Colleges.Command.DeleteCollege;
 using DragonVu.Application.Features.Colleges.Command.UpdateCollege;
 using DragonVu.Application.Features.Colleges.Query.GetColleges;
 using DragonVu.Application.Features.Questions.Command.ReviewQuestion;
@@ -20,6 +20,7 @@ using DragonVu.Application.Features.Users.Command.AssignRole;
 using DragonVu.Application.Features.Users.Command.DeleteUser;
 using DragonVu.Application.Features.Users.Command.SetUserActive;
 using DragonVu.Application.Features.Users.Queries.GetUsersWithRoles;
+using DragonVu.Enums;
 using DragonVu.Models;
 using LiteBus.Commands.Abstractions;
 using LiteBus.Queries.Abstractions;
@@ -27,6 +28,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 
 namespace DragonVu.Controllers
 {
@@ -95,6 +97,7 @@ namespace DragonVu.Controllers
 
             return View("AddRoles");
         }
+       
 
         [HttpGet]
         public async Task<IActionResult> AddSubjects()
@@ -202,6 +205,10 @@ namespace DragonVu.Controllers
 
             ViewBag.Subjects = new SelectList(subjects, "Id", "Name", SubjectId);
 
+            ViewBag.QuizTypes = Enum.GetValues<QuizType>()
+           .Select(t => new SelectListItem(t.ToString(), ((int)t).ToString()))
+           .ToList();
+
             var questions = await _queryMediator.QueryAsync(new GetApprovedQuestionsQuery(SubjectId));
 
             return View(questions);
@@ -212,6 +219,7 @@ namespace DragonVu.Controllers
         public async Task<IActionResult> ShowQuestions(
             int Id,
             int SubjectId,
+            QuizType QuizType,
             int CorrectAnswer,
             string? Text,
             string? AnswerA,
@@ -226,6 +234,7 @@ namespace DragonVu.Controllers
                 _userManager.GetUserId(User)!,
                 User.IsInRole("Editor"),
                 SubjectId,
+                QuizType,
                 CorrectAnswer,
                 Text,
                 AnswerA,

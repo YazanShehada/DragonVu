@@ -59,6 +59,17 @@
                 <span asp-validation-for="CorrectAnswer" class="text-danger"></span>
             </div>
 
+            <!-- اختيار نوع الاختبار -->
+            <div class="mb-3">
+                <label asp-for="QuizType" class="form-label">نوع الاختبار</label>
+                <select required asp-for="QuizType" asp-items="ViewBag.QuizTypes" class="form-select">
+                    <option value="">-- اختر نوع الاختبار --</option>
+                </select>
+                <span asp-validation-for="QuizType" class="text-danger"></span>
+            </div>
+
+           
+
             <!-- نص الإجابات -->
             <div class="mb-3 mt-2">
                 <label class="form-label">نص الإجابات (اختياري)</label>

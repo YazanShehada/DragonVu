@@ -1,4 +1,5 @@
 using DragonVu.Application.Features.Questions.Responses;
+using DragonVu.Enums;
 using LiteBus.Commands.Abstractions;
 using Microsoft.AspNetCore.Http;
 
@@ -9,6 +10,7 @@ public sealed record UpdateQuestionCommand(
     string UserId,
     bool IsEditor,
     int SubjectId,
+    QuizType QuizType,
     int CorrectAnswer,
     string? Text,
     string? AnswerA,

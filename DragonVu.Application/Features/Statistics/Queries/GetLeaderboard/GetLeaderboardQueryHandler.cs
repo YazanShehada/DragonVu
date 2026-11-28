@@ -24,7 +24,6 @@ namespace DragonVu.Application.Features.Statistics.Queries.GetLeaderboard
                     StudentName = r.User.Name,
                     Score = r.Score,
                     SubjectName = r.Subject.Name ,
-
                 })
                 .Take(10)
                 .ToListAsync(cancellationToken);

@@ -135,10 +135,10 @@ namespace DragonVu.Areas.Identity.Pages.Account
             Colleges = await _queryMediator.QueryAsync(new GetCollegesQuery()) as IEnumerable<SelectListItem>;
 
         }
-        public void OnGet(string returnUrl = null)
+        public async Task OnGet(string returnUrl = null)
         {
             ReturnUrl = returnUrl;
-            LoadColleges();
+            await LoadColleges();
             LoadCountryCodes();
         }
 

@@ -132,7 +132,12 @@ namespace DragonVu.Areas.Identity.Pages.Account
 
         public async Task LoadColleges()
         {
-            Colleges = await _queryMediator.QueryAsync(new GetCollegesQuery()) as IEnumerable<SelectListItem>;
+            var CollegesList = await _queryMediator.QueryAsync(new GetCollegesQuery()); 
+            Colleges = CollegesList.Select(c => new SelectListItem
+            {
+                Value = c.Id.ToString(),
+                Text = c.Name
+            }).ToList();
 
         }
         public async Task OnGet(string returnUrl = null)

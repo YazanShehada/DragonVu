@@ -363,3 +363,6 @@ MigrationBackup/
 FodyWeavers.xsd
 /DragonVu/appsettings.json
 /DragonVu/appsettings.Development.json
+/DragonVu/wwwroot/images/Questions/
+
+

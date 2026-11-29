@@ -5,4 +5,7 @@ public sealed record ManagementDashboardResponse(
     int DeleteRequests,
     int ApprovedQuestions,
     int SubjectsCount,
-    int UsersCount);
+    int StaffCount,
+    int UsersCount,
+    int CollegesCount
+    );

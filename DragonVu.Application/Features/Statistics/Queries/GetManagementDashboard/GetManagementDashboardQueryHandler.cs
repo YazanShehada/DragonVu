@@ -39,6 +39,11 @@ public sealed class GetManagementDashboardQueryHandler
         var users = await _userManager.Users.ToListAsync(cancellationToken);
         //var usersCount = await _userManager.Users..CountAsync(); 
         var staffCount = 0;
+
+        var usersCount = users.Count;
+
+        var collegesCount = await _context.Colleges.CountAsync(cancellationToken);
+
         // try to opmize this
         foreach (var user in users)
         {
@@ -55,6 +60,8 @@ public sealed class GetManagementDashboardQueryHandler
             deleteRequests,
             approvedQuestions,
             subjectsCount,
-            staffCount);
+            staffCount,
+            usersCount,
+            collegesCount);
     }
 }

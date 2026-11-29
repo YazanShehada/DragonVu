@@ -64,7 +64,9 @@ namespace DragonVu.Controllers
             ViewBag.DeleteRequests = dashboard.DeleteRequests;
             ViewBag.ApprovedQuestions = dashboard.ApprovedQuestions;
             ViewBag.SubjectsCount = dashboard.SubjectsCount;
+            ViewBag.StaffCount = dashboard.StaffCount.ToString();
             ViewBag.UsersCount = dashboard.UsersCount.ToString();
+            ViewBag.CollegesCount = dashboard.CollegesCount;
 
             return View();
         }

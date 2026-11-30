@@ -18,4 +18,5 @@ public sealed record UpdateQuestionCommand(
     string? AnswerC,
     string? AnswerD,
     string? Hint,
-    IFormFile? Image) : ICommand<QuestionMutationResult>;
+    IFormFile? Image,
+    int? ChapterId = null) : ICommand<QuestionMutationResult>;

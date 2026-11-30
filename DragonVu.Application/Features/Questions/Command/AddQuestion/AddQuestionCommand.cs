@@ -8,6 +8,7 @@ namespace DragonVu.Application.Features.Questions.Command.AddQuestion;
 public sealed record AddQuestionCommand(
     int SubjectId,
     QuizType? QuizType,
+    int? ChapterId,
     string Text,
     string? AnswerA,
     string? AnswerB,

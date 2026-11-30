@@ -148,10 +148,31 @@
                         <!-- المادة -->
                         <div class="mb-3">
                             <label class="form-label">المادة</label>
-                            <select name="SubjectId" required 
-                                class="form-select" 
-                                asp-items="ViewBag.Subjects">
+                            <select name="SubjectId" required
+                                    id="SubjectId-@q.Id"
+                                    class="form-select subject-select"
+                                    asp-items="ViewBag.Subjects"
+                                    data-subject-id="@q.SubjectId">
                                 <option value="">-- اختر المادة --</option>
+                            </select>
+                        </div>
+
+                        <!-- الفصل -->
+                        <div class="mb-3">
+                            <label class="form-label">الفصل</label>
+                            <select name="ChapterId" required
+                                    id="ChapterId-@q.Id"
+                                    class="form-select chapter-select"
+                                    data-current-chapter-id="@(q.ChapterId ?? 0)">
+                                <option value="">-- اختر الفصل --</option>
+                                @foreach (var ch in (IEnumerable<Chapter>)ViewBag.ChaptersList)
+                                {
+                                    <option value="@ch.Id"
+                                            data-subject-id="@ch.SubjectId"
+                                            selected="@(q.ChapterId == ch.Id)">
+                                        @ch.Number - @ch.Name
+                                    </option>
+                                }
                             </select>
                         </div>
 
@@ -261,14 +282,70 @@
 
 @section Scripts {
     <script>
+        function attachSubjectListeners() {
+            document.querySelectorAll('.subject-select').forEach(function(subjectSelect) {
+                subjectSelect.addEventListener('change', function() {
+                    filterChapters(this);
+                });
+            });
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', attachSubjectListeners);
+        } else {
+            attachSubjectListeners();
+        }
+
+        function filterChapters(subjectSelect) {
+            if (!subjectSelect) return;
+
+            const form = subjectSelect.closest('form');
+            if (!form) return;
+
+            const chapterSelect = form.querySelector('.chapter-select');
+            if (!chapterSelect) return;
+
+            const selectedSubjectId = subjectSelect.value;
+
+            for (const opt of chapterSelect.options) {
+                if (!opt.value) continue;
+
+                const matchesSubject = !!selectedSubjectId && opt.dataset.subjectId === selectedSubjectId;
+                opt.hidden = !matchesSubject;
+                opt.disabled = !matchesSubject;
+            }
+
+            const selectedOption = chapterSelect.options[chapterSelect.selectedIndex];
+            if (selectedOption && selectedOption.value && (selectedOption.hidden || selectedOption.disabled)) {
+                chapterSelect.value = '';
+            }
+        }
+
         function showEdit(id) {
-            document.getElementById("display-" + id).style.display = "none";
-            document.getElementById("edit-" + id).style.display = "block";
+            const display = document.getElementById("display-" + id);
+            const edit = document.getElementById("edit-" + id);
+
+            if (display) display.style.display = "none";
+            if (!edit) return;
+
+            edit.style.display = "block";
+
+            const subjectSelect = edit.querySelector('.subject-select');
+            if (subjectSelect) {
+                if (subjectSelect.dataset.subjectId) {
+                    subjectSelect.value = subjectSelect.dataset.subjectId;
+                }
+
+                filterChapters(subjectSelect);
+            }
         }
 
         function hideEdit(id) {
-            document.getElementById("display-" + id).style.display = "block";
-            document.getElementById("edit-" + id).style.display = "none";
+            const display = document.getElementById("display-" + id);
+            const edit = document.getElementById("edit-" + id);
+
+            if (display) display.style.display = "block";
+            if (edit) edit.style.display = "none";
         }
     </script>
 }

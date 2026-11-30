@@ -38,6 +38,7 @@ public sealed class AddQuestionCommandHandler
         {
             SubjectId = command.SubjectId,
             QuizType = command.QuizType,
+            ChapterId = command.ChapterId,
             Text = command.Text,
             AnswerA = command.AnswerA,
             AnswerB = command.AnswerB,

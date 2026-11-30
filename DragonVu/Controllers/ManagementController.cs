@@ -283,6 +283,8 @@ namespace DragonVu.Controllers
 
             ViewBag.Subjects = new SelectList(subjects, "Id", "Name", SubjectId);
 
+            ViewBag.ChaptersList = await _queryMediator.QueryAsync(new GetChaptersQuery());
+
             ViewBag.QuizTypes = Enum.GetValues<QuizType>()
            .Select(t => new SelectListItem(t.ToString(), ((int)t).ToString()))
            .ToList();
@@ -297,6 +299,7 @@ namespace DragonVu.Controllers
         public async Task<IActionResult> ShowQuestions(
             int Id,
             int SubjectId,
+            int? ChapterId,
             QuizType QuizType,
             int CorrectAnswer,
             string? Text,
@@ -320,7 +323,8 @@ namespace DragonVu.Controllers
                 AnswerC,
                 AnswerD,
                 Hint,
-                QuestionImage));
+                QuestionImage,
+                ChapterId));
 
             if (result.IsNotFound)
             {

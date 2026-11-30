@@ -37,6 +37,10 @@ public sealed class UpdateQuestionCommandHandler
         {
             question.SubjectId = command.SubjectId;
         }
+        if (command.ChapterId.HasValue)
+        {
+            question.ChapterId = command.ChapterId;
+        }
         question.QuizType = command.QuizType;
         question.AnswerA = command.AnswerA;
         question.AnswerB = command.AnswerB;

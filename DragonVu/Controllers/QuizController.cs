@@ -1,4 +1,5 @@
-﻿using DragonVu.Application.Features.Profile.Command.UpdateProfile;
+﻿using DragonVu.Application.Features.Chapters.Queries.GetChapters;
+using DragonVu.Application.Features.Profile.Command.UpdateProfile;
 using DragonVu.Application.Features.Questions.Command.AddQuestion;
 using DragonVu.Application.Features.Questions.Command.DeleteQuestion;
 using DragonVu.Application.Features.Questions.Command.UpdateQuestion;
@@ -42,7 +43,9 @@ namespace DragonVu.Controllers
         {
             await SetSubjectsViewBagAsync();
 
-             ViewBag.QuizTypes = Enum.GetValues<QuizType>()
+            
+
+            ViewBag.QuizTypes = Enum.GetValues<QuizType>()
             .Select(t => new SelectListItem(t.ToString(), ((int)t).ToString()))
             .ToList();
 
@@ -63,6 +66,7 @@ namespace DragonVu.Controllers
             var result = await _commandMediator.SendAsync(new AddQuestionCommand(
                 question.SubjectId,
                 question.QuizType,
+                question.ChapterId,
                 question.Text,
                 question.AnswerA,
                 question.AnswerB,
@@ -109,6 +113,7 @@ namespace DragonVu.Controllers
         public async Task<IActionResult> EditQuestion(
             int Id,
             int SubjectId,
+            int? ChapterId,
             QuizType QuizType,
             int CorrectAnswer,
             string? Text,
@@ -132,7 +137,8 @@ namespace DragonVu.Controllers
                 AnswerC,
                 AnswerD,
                 Hint,
-                QuestionImage));
+                QuestionImage,
+                ChapterId));
 
             if (result.IsNotFound)
             {
@@ -273,8 +279,12 @@ namespace DragonVu.Controllers
             return View(user);
         }
 
-        private async Task SetSubjectsViewBagAsync(object? selectedValue = null)
+        private async Task SetSubjectsViewBagAsync(object? selectedValue = null) 
         {
+            var chapters = await _queryMediator.QueryAsync(new GetChaptersQuery());
+            
+                ViewBag.ChaptersList = chapters;
+
             var subjects = await _queryMediator.QueryAsync(new GetSubjectsQuery());
 
             ViewBag.Subjects = new SelectList(subjects, "Id", "Name", selectedValue);

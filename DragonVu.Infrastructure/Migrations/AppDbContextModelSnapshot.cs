@@ -102,6 +102,34 @@ namespace DragonVu.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("DragonVu.Models.Chapter", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SubjectId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SubjectId");
+
+                    b.ToTable("Chapters");
+                });
+
             modelBuilder.Entity("DragonVu.Models.College", b =>
                 {
                     b.Property<int>("Id")
@@ -145,6 +173,9 @@ namespace DragonVu.Migrations
                     b.Property<string>("ApprovedById")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("ChapterId")
+                        .HasColumnType("int");
+
                     b.Property<int>("CorrectAnswer")
                         .HasColumnType("int");
 
@@ -176,6 +207,8 @@ namespace DragonVu.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ChapterId");
 
                     b.HasIndex("SubjectId");
 
@@ -424,13 +457,30 @@ namespace DragonVu.Migrations
                     b.Navigation("College");
                 });
 
+            modelBuilder.Entity("DragonVu.Models.Chapter", b =>
+                {
+                    b.HasOne("DragonVu.Models.Subject", "Subject")
+                        .WithMany("Chapters")
+                        .HasForeignKey("SubjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Subject");
+                });
+
             modelBuilder.Entity("DragonVu.Models.Question", b =>
                 {
+                    b.HasOne("DragonVu.Models.Chapter", "Chapter")
+                        .WithMany("Questions")
+                        .HasForeignKey("ChapterId");
+
                     b.HasOne("DragonVu.Models.Subject", "Subject")
                         .WithMany("questions")
                         .HasForeignKey("SubjectId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Chapter");
 
                     b.Navigation("Subject");
                 });
@@ -515,6 +565,11 @@ namespace DragonVu.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("DragonVu.Models.Chapter", b =>
+                {
+                    b.Navigation("Questions");
+                });
+
             modelBuilder.Entity("DragonVu.Models.College", b =>
                 {
                     b.Navigation("Users");
@@ -522,6 +577,8 @@ namespace DragonVu.Migrations
 
             modelBuilder.Entity("DragonVu.Models.Subject", b =>
                 {
+                    b.Navigation("Chapters");
+
                     b.Navigation("questions");
 
                     b.Navigation("results");

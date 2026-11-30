@@ -1,5 +1,4 @@
-﻿using DragonVu.Domain.Entities;
-using DragonVu.Enums;
+﻿using DragonVu.Enums;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using System.ComponentModel.DataAnnotations;
 

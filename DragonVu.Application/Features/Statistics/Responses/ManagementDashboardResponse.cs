@@ -7,5 +7,6 @@ public sealed record ManagementDashboardResponse(
     int SubjectsCount,
     int StaffCount,
     int UsersCount,
-    int CollegesCount
+    int CollegesCount,
+    int ChaptersCount
     );

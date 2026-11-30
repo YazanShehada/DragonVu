@@ -44,6 +44,8 @@ public sealed class GetManagementDashboardQueryHandler
 
         var collegesCount = await _context.Colleges.CountAsync(cancellationToken);
 
+        var chaptersCount = await _context.Chapters.CountAsync(cancellationToken);
+
         // try to opmize this
         foreach (var user in users)
         {
@@ -62,6 +64,7 @@ public sealed class GetManagementDashboardQueryHandler
             subjectsCount,
             staffCount,
             usersCount,
-            collegesCount);
+            collegesCount,
+            chaptersCount);
     }
 }

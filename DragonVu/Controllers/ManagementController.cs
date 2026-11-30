@@ -1,4 +1,8 @@
-﻿using DragonVu.Application.Features.Colleges.Command.AddCollege;
+﻿using DragonVu.Application.Features.Chapters.Command.AddChapter;
+using DragonVu.Application.Features.Chapters.Command.DeleteChapter;
+using DragonVu.Application.Features.Chapters.Command.UpdateChapter;
+using DragonVu.Application.Features.Chapters.Queries.GetChapters;
+using DragonVu.Application.Features.Colleges.Command.AddCollege;
 using DragonVu.Application.Features.Colleges.Command.DeleteCollege;
 using DragonVu.Application.Features.Colleges.Command.UpdateCollege;
 using DragonVu.Application.Features.Colleges.Query.GetColleges;
@@ -67,6 +71,7 @@ namespace DragonVu.Controllers
             ViewBag.StaffCount = dashboard.StaffCount.ToString();
             ViewBag.UsersCount = dashboard.UsersCount.ToString();
             ViewBag.CollegesCount = dashboard.CollegesCount;
+            ViewBag.ChaptersCount = dashboard.ChaptersCount;
 
             return View();
         }
@@ -163,6 +168,72 @@ namespace DragonVu.Controllers
 
             return RedirectToAction("AddSubjects");
         }
+
+        [HttpGet]
+        public async Task<IActionResult> AddChapters()
+        {
+            ViewBag.Chapters = await _queryMediator.QueryAsync(new GetChaptersQuery());
+
+            var subjects = await _queryMediator.QueryAsync(new GetSubjectsQuery());
+            ViewBag.Subjects = subjects
+                .Select(s => new SelectListItem(s.Name, s.Id.ToString()))
+                .ToList();
+
+            return View(new Chapter());
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddChapters(Chapter chapter)
+        {
+            if (!ModelState.IsValid)
+            {
+                ViewBag.Chapters = await _queryMediator.QueryAsync(new GetChaptersQuery());
+
+                var subjects = await _queryMediator.QueryAsync(new GetSubjectsQuery());
+                ViewBag.Subjects = subjects
+                    .Select(s => new SelectListItem(s.Name, s.Id.ToString()))
+                    .ToList();
+                return View(chapter);
+            }
+
+            await _commandMediator.SendAsync(
+                new AddChapterCommand(chapter.SubjectId, chapter.Name, chapter.Number));
+
+            TempData["SuccessMessage"] = "تم إضافة الفصل بنجاح";
+            return RedirectToAction("AddChapters");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateChapter(int id, int subjectId, string name, int number)
+        {
+            var result = await _commandMediator.SendAsync(
+                new UpdateChapterCommand(id, subjectId, name, number));
+
+            if (result == true)
+                TempData["SuccessMessage"] = "تم تحديث الفصل بنجاح";
+            else if (result == false)
+                TempData["ErrorMessage"] = "حدثت مشكلة أثناء تحديث الفصل";
+
+            return RedirectToAction("AddChapters");
+        }
+
+        [HttpPost]
+        [Authorize(Roles = "Admin")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteChapter(int id)
+        {
+            var result = await _commandMediator.SendAsync(new DeleteChapterCommand(id));
+
+            if (result == true)
+                TempData["SuccessMessage"] = "تم حذف الفصل بنجاح";
+            else if (result == false)
+                TempData["ErrorMessage"] = "حدثت مشكلة أثناء حذف الفصل";
+
+            return RedirectToAction("AddChapters");
+        }
+
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> AproveQuestions()
         {
@@ -312,6 +383,8 @@ namespace DragonVu.Controllers
         {
             ViewBag.UsersWithRoles = await _queryMediator.QueryAsync(new GetUsersWithRolesQuery());
         }
+
+       
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> AdminResetPassword()
         {

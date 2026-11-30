@@ -16,7 +16,11 @@ namespace DragonVu.Data
 
         public DbSet<Subject> subjects { get; set; }
 
+        public DbSet<Chapter> Chapters { get; set; }
+
         public DbSet<College> Colleges { get; set; }
+
+
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -29,6 +33,7 @@ namespace DragonVu.Data
                 .HasForeignKey(u => u.CollegeId)
                 .OnDelete(DeleteBehavior.SetNull);
 
+          
             builder
                 .Entity<Subject>()
                 .HasOne(s => s.College)

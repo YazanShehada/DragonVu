@@ -1,4 +1,145 @@
-﻿
+﻿@model Chapter
+
 @{
-    ViewData["Title"] = "Chapters";
+    ViewData["Title"] = "الفصول";
+}
+
+<div class="d-flex justify-content-center align-items-center mt-4">
+    <div class="card p-4" style="max-width: 900px; width: 100%;">
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show text-center mt-3" role="alert">
+                @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show text-center mt-3" role="alert">
+                @TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <h2 class="mb-4 text-center">إدارة الفصول</h2>
+
+        <div class="mb-3">
+            <div class="table-responsive mt-3">
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th style="background-color:#348ceb">اسم الفصل</th>
+                            <th style="background-color:#348ceb">ترتيب الفصل</th>
+                            <th style="background-color:#348ceb">المادة</th>
+                            <th style="background-color:#348ceb">تاريخ الإضافة</th>
+                            <th style="background-color:#348ceb">حذف</th>
+                            <th style="background-color:#348ceb">تعديل</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            var chapters = ViewBag.Chapters as IReadOnlyList<Chapter>;
+
+                            if (chapters != null && chapters.Any())
+                            {
+                                foreach (var chapter in chapters)
+                                {
+                                    <tr>
+                                        <td class="fw-semibold">@chapter.Name</td>
+                                        <td>@chapter.Number</td>
+                                        <td>@(chapter.Subject?.Name ?? "-")</td>
+                                        <td>@chapter.CreatedAt.ToShortDateString()</td>
+                                        <td>
+                                            <form asp-controller="Management"
+                                                  asp-action="DeleteChapter"
+                                                  asp-route-id="@chapter.Id"
+                                                  method="post"
+                                                  onsubmit="return confirm('هل أنت متأكد من حذف هذا الفصل؟');">
+                                                <button type="submit" class="btn btn-danger">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                        <td>
+                                            <button type="button"
+                                                    class="btn btn-success edit-btn"
+                                                    data-id="@chapter.Id"
+                                                    data-name="@chapter.Name"
+                                                    data-number="@chapter.Number"
+                                                    data-subject="@chapter.SubjectId">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="6" class="text-muted">
+                                        لا توجد فصول حالياً
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <form id="ChapterForm" asp-action="AddChapters" method="post">
+            <input type="hidden" asp-for="Id" id="ChapterId" />
+
+            <div class="mb-3">
+                <label asp-for="SubjectId" class="form-label">المادة</label>
+                <select asp-for="SubjectId" class="form-select" asp-items="ViewBag.Subjects" required>
+                    <option value="">اختر المادة</option>
+                </select>
+                <span asp-validation-for="SubjectId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label">اسم الفصل</label>
+                <input asp-for="Name" type="text" class="form-control" required />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Number" class="form-label">ترتيب الفصل</label>
+                <input asp-for="Number" type="number" min="1" class="form-control" required />
+                <span asp-validation-for="Number" class="text-danger"></span>
+            </div>
+
+            <button type="submit" id="submitBtn" class="btn btn-primary w-100">حفظ</button>
+            <button type="button" class="btn btn-secondary w-100 mt-2" onclick="resetForm()">إلغاء التعديل</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const chapterForm = document.getElementById('ChapterForm');
+        const addChapterUrl = '@Url.Action("AddChapters", "Management")';
+        const updateChapterUrl = '@Url.Action("UpdateChapter", "Management")';
+
+        document.querySelectorAll('.edit-btn').forEach(btn => {
+            btn.addEventListener('click', function () {
+                document.getElementById('ChapterId').value = this.dataset.id;
+                document.getElementById('Name').value = this.dataset.name;
+                document.getElementById('SubjectId').value = this.dataset.subject;
+                document.getElementById('Number').value = this.dataset.number;
+
+                chapterForm.action = updateChapterUrl;
+                document.getElementById('submitBtn').textContent = 'تعديل';
+            });
+        });
+
+        function resetForm() {
+            chapterForm.reset();
+            document.getElementById('ChapterId').value = '';
+            chapterForm.action = addChapterUrl;
+            document.getElementById('submitBtn').textContent = 'حفظ';
+        }
+    </script>
 }

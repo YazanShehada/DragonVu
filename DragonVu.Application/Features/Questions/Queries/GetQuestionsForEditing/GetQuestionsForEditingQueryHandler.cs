@@ -19,7 +19,7 @@ public sealed class GetQuestionsForEditingQueryHandler
         GetQuestionsForEditingQuery query,
         CancellationToken cancellationToken = default)
     {
-        var questions = _context.questions
+        var questions = _context.questions.Include(c =>c.Chapter)
             .Where(q => q.CreatedById == query.UserId);
 
         if (query.SubjectId.HasValue)

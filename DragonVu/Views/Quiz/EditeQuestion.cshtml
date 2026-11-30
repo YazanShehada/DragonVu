@@ -40,6 +40,7 @@
                         <label>رقم السؤال: <strong class="text-dark">@q.Id</strong> </label>
                         <label class="mb-2">حالة السؤال:  <strong class="text-dark">@q.Status.ToString() </strong></label>
                         <p class="mb-2">نوع الاختبار: <strong class="text-dark">@q.QuizType.ToString()</strong></p>
+                        <p class="mb-2">الفصل: <strong class="text-dark">@(q.Chapter?.Name ?? "لا يوجد")</strong></p>
                         <div class="mb-2 text-center">
                             <span class="fw-bold">نص السؤال : </span>
                             <p>@q.Text</p>

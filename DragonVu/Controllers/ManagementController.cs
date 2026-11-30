@@ -116,7 +116,7 @@ namespace DragonVu.Controllers
             ViewBag.Colleges = colleges
                 .Select(c => new SelectListItem(c.Name, c.Id.ToString()))
                 .ToList();
-
+            
             return View();
         }
 

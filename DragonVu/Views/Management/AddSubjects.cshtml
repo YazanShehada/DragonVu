@@ -29,6 +29,7 @@
                         <tr>
                             <th style="background-color:#348ceb">اسم المادة</th>
                             <th style="background-color:#348ceb">السنة</th>
+                            <th style="background-color:#348ceb">عدد الفصول</th>
                             <th style="background-color:#348ceb">الكلية</th>
                             <th style="background-color:#348ceb">تاريخ الاضافة</th>
                             <th style="background-color:#348ceb">حذف</th>
@@ -46,6 +47,7 @@
                                     <tr>
                                         <td class="fw-semibold">@sub.Name</td>
                                         <td> @sub.Year </td>
+                                        <td> @sub.Chapters?.Count() </td>
                                         <td> @sub.College?.Name </td>
                                         <td> @sub.CreatedAt.ToShortDateString()</td>
                                         <td>

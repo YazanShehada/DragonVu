@@ -19,8 +19,11 @@ public sealed class GetSubjectsQueryHandler
         GetSubjectsQuery query,
         CancellationToken cancellationToken = default)
     {
+
+
         return await _context.subjects
             .Include(s => s.College)
+            .Include(s => s.Chapters)
             .ToListAsync(cancellationToken);
     }
 }

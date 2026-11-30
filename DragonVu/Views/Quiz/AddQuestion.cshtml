@@ -25,18 +25,23 @@
             </div>
 
             <!-- اختيار الفصل -->
-            <div class="mb-3">
+            <div class="mb-3  " >
                 <label asp-for="ChapterId" class="form-label">الفصل</label>
-                <select required asp-for="ChapterId" id="ChapterId" class="form-select">
-                    <option value="">-- اختر الفصل --</option>
-                    @foreach (var ch in (IEnumerable<Chapter>)ViewBag.ChaptersList)
-                    {
-                        <option value="@ch.Id" data-subject-id="@ch.SubjectId" hidden>
-                            @ch.Number - @ch.Name
-                        </option>
-                    }
-                </select>
-                <span asp-validation-for="ChapterId" class="text-danger"></span>
+                <div class="d-flex">
+                    <select required asp-for="ChapterId" id="ChapterId" class="form-select">
+                        <option value="">-- اختر الفصل --</option>
+                        @foreach (var ch in (IEnumerable<Chapter>)ViewBag.ChaptersList)
+                        {
+                            <option value="@ch.Id" data-subject-id="@ch.SubjectId" hidden>
+                                @ch.Number - @ch.Name
+                            </option>
+                        }
+                    </select>
+                    <a href="@Url.Action("AddChapters", "Management")" class="btn btn-primary btn-sm text-nowrap ms-1">اضافة فصل جديد</a>
+                    <span asp-validation-for="ChapterId" class="text-danger"></span>
+                </div>
+                
+                
             </div>
             <!-- نص السؤال -->
             <div class="mb-3">

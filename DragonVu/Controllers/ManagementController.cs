@@ -205,6 +205,7 @@ namespace DragonVu.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> UpdateChapter(int id, int subjectId, string name, int number)
         {

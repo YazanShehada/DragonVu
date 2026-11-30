@@ -56,7 +56,7 @@ namespace DragonVu.Controllers
         }
 
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Manage()
+        public async Task<IActionResult> ManagementDashboard()
         {
             var dashboard = await _queryMediator.QueryAsync(new GetManagementDashboardQuery());
 
@@ -71,6 +71,7 @@ namespace DragonVu.Controllers
             return View();
         }
 
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> AddRoles()
         {
             await SetUsersWithRolesViewBagAsync();
@@ -145,6 +146,7 @@ namespace DragonVu.Controllers
             return RedirectToAction("AddSubjects");
         }
 
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteSubject()
         {
             ViewBag.Subjects = await _queryMediator.QueryAsync(new GetSubjectsQuery());
@@ -153,6 +155,7 @@ namespace DragonVu.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteSubject(int id)
         {
@@ -160,7 +163,7 @@ namespace DragonVu.Controllers
 
             return RedirectToAction("AddSubjects");
         }
-
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> AproveQuestions()
         {
             var pendingQuestions = await _queryMediator.QueryAsync(new GetPendingAddQuestionsQuery());
@@ -169,6 +172,7 @@ namespace DragonVu.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AproveQuestions(int QuestionId, string actionType)
         {
@@ -180,7 +184,7 @@ namespace DragonVu.Controllers
 
             return RedirectToAction("AproveQuestions");
         }
-
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteRequests()
         {
             var pendingDeleteQuestions = await _queryMediator.QueryAsync(new GetPendingDeleteQuestionsQuery());
@@ -189,6 +193,7 @@ namespace DragonVu.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteRequests(int QuestionId, string actionType)
         {
@@ -272,7 +277,7 @@ namespace DragonVu.Controllers
 
             return View(statistics);
         }
-
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> ManageUsers()
         {
             var statistics = await _queryMediator.QueryAsync(new GetManageUsersQuery());
@@ -281,6 +286,8 @@ namespace DragonVu.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "Admin")]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> ManageUsers(string id, string action)
         {
             switch (action)
@@ -305,12 +312,13 @@ namespace DragonVu.Controllers
         {
             ViewBag.UsersWithRoles = await _queryMediator.QueryAsync(new GetUsersWithRolesQuery());
         }
-
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> AdminResetPassword()
         {
             return View();
         }
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AdminResetPassword(string userName, string newPassword)
         {
@@ -322,13 +330,14 @@ namespace DragonVu.Controllers
                 TempData["ErrorMessage"] = "حدث مشكلة اثناء تغيير كلمة المرور";
             return View();
         }
-
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> AddColleges()
         {
             ViewBag.Colleges = await _queryMediator.QueryAsync(new GetCollegesQuery());
             return View();
         }
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AddColleges(string Name)
         {
@@ -342,6 +351,7 @@ namespace DragonVu.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> UpdateCollege(int id , string name)
         {
@@ -355,6 +365,7 @@ namespace DragonVu.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteCollege(int  id)
         {
@@ -366,5 +377,8 @@ namespace DragonVu.Controllers
                 TempData["ErrorMessage"] = "حدث مشكلة اثناء حذف الكلية";
             return RedirectToAction("AddColleges");
         }
+
+
+
     }
 }

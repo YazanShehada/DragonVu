@@ -25,6 +25,7 @@ public sealed class GetStatisticsQueryHandler
         GetStatisticsQuery query,
         CancellationToken cancellationToken = default)
     {
+
         // keep dev here 
         int pageSize = 10;
 
@@ -37,9 +38,12 @@ public sealed class GetStatisticsQueryHandler
 
         var totalUsersCount = await _userManager.Users.CountAsync(cancellationToken);
 
-        var users = await _userManager.Users.OrderBy(u => u.CreatedAt)
-        .Skip((pageNumber - 1) * pageSize)
-        .Take(pageSize).ToListAsync(cancellationToken);
+        var users = await _userManager.Users
+            .Include(u => u.College)
+            .OrderBy(u => u.CreatedAt)
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(cancellationToken);
 
 
 

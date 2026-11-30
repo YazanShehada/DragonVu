@@ -1,4 +1,5 @@
-﻿using DragonVu.Enums;
+﻿using DragonVu.Domain.Entities;
+using DragonVu.Enums;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using System.ComponentModel.DataAnnotations;
 
@@ -21,6 +22,9 @@ namespace DragonVu.Models
         public ICollection<Question>? questions { get; set; }
         [ValidateNever]
         public ICollection<Result>? results { get; set; }
+
+        [ValidateNever]
+        public ICollection<Chapter>? Chapters { get; set; } = new List<Chapter>();
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     }
 

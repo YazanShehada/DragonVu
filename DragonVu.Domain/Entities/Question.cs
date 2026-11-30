@@ -1,4 +1,5 @@
-﻿using DragonVu.Enums;
+﻿using DragonVu.Domain.Entities;
+using DragonVu.Enums;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using System.ComponentModel.DataAnnotations;
 
@@ -12,6 +13,11 @@ namespace DragonVu.Models
         public int SubjectId { get; set; }
         [ValidateNever]
         public Subject? Subject { get; set; }
+
+        public int? ChapterId { get; set; }
+
+        [ValidateNever]
+        public Chapter? Chapter { get; set; }
 
         [ValidateNever]
         public string ImageUrl { get; set; } = "/images/default-question.png";

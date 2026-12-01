@@ -1,5 +1,6 @@
 using DragonVu.Application.Features.Statistics.Queries.GetLeaderboard;
 using DragonVu.Application.Features.Subjects.Queries.GetSubjects;
+using DragonVu.Application.Features.Subjects.Queries.GetSubjectsByUserId;
 using DragonVu.Models;
 using DragonVu.Web.Models.Response;
 using LiteBus.Queries.Abstractions;
@@ -41,7 +42,9 @@ namespace DragonVu.Controllers
         [Authorize]
         public async Task<IActionResult> StartQuiz()
         {
-            var subjects = await _queryMediator.QueryAsync(new GetSubjectsQuery());
+            var userId = _userManager.GetUserId(User);
+
+            var subjects = await _queryMediator.QueryAsync(new GetSubjectsByUserIdQuery(userId));
 
             ViewBag.Subjects = new SelectList(subjects, "Id", "Name");
 

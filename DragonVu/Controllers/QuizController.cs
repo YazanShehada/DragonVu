@@ -8,6 +8,7 @@ using DragonVu.Application.Features.Quiz.Command.SubmitQuizStep;
 using DragonVu.Application.Features.Quiz.Queries.StartQuickQuiz;
 using DragonVu.Application.Features.Quiz.Responses;
 using DragonVu.Application.Features.Subjects.Queries.GetSubjects;
+using DragonVu.Application.Features.Subjects.Queries.GetSubjectsByUserId;
 using DragonVu.Enums;
 using DragonVu.Models;
 using LiteBus.Commands.Abstractions;
@@ -285,7 +286,9 @@ namespace DragonVu.Controllers
             
                 ViewBag.ChaptersList = chapters;
 
-            var subjects = await _queryMediator.QueryAsync(new GetSubjectsQuery());
+            var userId = _userManager.GetUserId(User);
+
+            var subjects = await _queryMediator.QueryAsync(new GetSubjectsByUserIdQuery(userId));
 
             ViewBag.Subjects = new SelectList(subjects, "Id", "Name", selectedValue);
         }

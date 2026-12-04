@@ -186,7 +186,6 @@ namespace DragonVu.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Hint")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ImageUrl")

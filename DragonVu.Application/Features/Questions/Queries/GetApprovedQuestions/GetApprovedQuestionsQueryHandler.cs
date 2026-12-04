@@ -20,6 +20,7 @@ public sealed class GetApprovedQuestionsQueryHandler
         CancellationToken cancellationToken = default)
     {
         var questions = _context.questions
+            .Include(q => q.Chapter)
             .Where(q => q.Status == QuestionStatus.Approved);
 
         if (query.SubjectId.HasValue)

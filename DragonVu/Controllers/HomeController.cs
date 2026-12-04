@@ -1,3 +1,4 @@
+using DragonVu.Application.Features.Chapters.Queries.GetChapters;
 using DragonVu.Application.Features.Statistics.Queries.GetLeaderboard;
 using DragonVu.Application.Features.Subjects.Queries.GetSubjects;
 using DragonVu.Application.Features.Subjects.Queries.GetSubjectsByUserId;
@@ -42,6 +43,10 @@ namespace DragonVu.Controllers
         [Authorize]
         public async Task<IActionResult> StartQuiz()
         {
+            var chapters = await _queryMediator.QueryAsync(new GetChaptersQuery());
+
+            ViewBag.ChaptersList = chapters;
+
             var userId = _userManager.GetUserId(User);
 
             var subjects = await _queryMediator.QueryAsync(new GetSubjectsByUserIdQuery(userId));

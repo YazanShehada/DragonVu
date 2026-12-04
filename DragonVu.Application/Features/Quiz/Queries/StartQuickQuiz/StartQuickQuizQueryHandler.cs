@@ -23,7 +23,7 @@ public sealed class StartQuickQuizQueryHandler
         CancellationToken cancellationToken = default)
     {
         var questionIds = await _context.questions
-            .Where(q => q.SubjectId == query.SubjectId && q.Status == QuestionStatus.Approved)
+            .Where(q => q.SubjectId == query.SubjectId && q.Status == QuestionStatus.Approved && (query.ChapterId == null || q.ChapterId == query.ChapterId))
             .OrderBy(q => Guid.NewGuid())
             .Take(QuestionCount)
             .Select(q => q.Id)

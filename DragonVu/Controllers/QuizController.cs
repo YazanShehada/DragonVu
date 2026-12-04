@@ -184,9 +184,9 @@ namespace DragonVu.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> QuickQuiz(int subjectId)
+        public async Task<IActionResult> QuickQuiz(int subjectId , int? chapterId)
         {
-            var model = await _queryMediator.QueryAsync(new StartQuickQuizQuery(subjectId));
+            var model = await _queryMediator.QueryAsync(new StartQuickQuizQuery(subjectId , chapterId));
 
             if (model is null)
             {

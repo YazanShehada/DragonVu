@@ -1,4 +1,5 @@
-﻿@{
+﻿@using DragonVu.Enums
+@{
     Layout = "_UserLayout";
     ViewData["Title"] = "الاختبارات";
 }
@@ -24,9 +25,20 @@
                             <label class="form-label">المادة</label>
 
                             <select name="subjectId"
+                                    id="SubjectId"
                                     class="form-select mb-2"
                                     asp-items="ViewBag.Subjects">
                                 <option value="">-- اختر المادة --</option>
+                            </select>
+
+                            <select   name="chapterId" id="ChapterId" class="form-select">
+                                <option value="">-- الكل --</option>
+                                @foreach (var ch in (IEnumerable<Chapter>)ViewBag.ChaptersList)
+                                {
+                                    <option value="@ch.Id" data-subject-id="@ch.SubjectId" hidden>
+                                        @ch.Number - @ch.Name
+                                    </option>
+                                }
                             </select>
 
                             <button type="button" id="btncan" onclick="hide()" class="btn btn-danger">
@@ -94,6 +106,23 @@
     </div>
 </div>
 <script>
+
+     const subjectSelect = document.getElementById('SubjectId');
+        const chapterSelect = document.getElementById('ChapterId');
+
+        subjectSelect.addEventListener('change', function() {
+            const selectedSubjectId = this.value;
+            chapterSelect.value = '';
+
+            for (const opt of chapterSelect.options) {
+                if (!opt.value) continue;
+                opt.hidden = !(selectedSubjectId && opt.dataset.subjectId === selectedSubjectId);
+            }
+        });
+
+
+
+
     function show(id) {
            document.getElementById("btnsub").style.display = "none";
            document.getElementById("choose").style.display = "block";

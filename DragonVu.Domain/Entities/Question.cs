@@ -33,7 +33,7 @@ namespace DragonVu.Models
         public string? AnswerD { get; set; } = null;
         //
 
-        public string Hint { get; set; } = null!;
+        public string? Hint { get; set; } = null!;
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 

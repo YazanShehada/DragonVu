@@ -16,7 +16,14 @@ namespace DragonVu.Application.Features.Subjects.Queries.GetSubjectsByUserId
         {
             var user = await userManager.FindByIdAsync(message.userId);
 
+            if (user == null)
+            {
+                throw new InvalidOperationException($"User with ID '{message.userId}' not found.");
+            }
+
             var role = await userManager.GetRolesAsync(user);
+
+            
 
             if (role.Contains("Admin"))
             {

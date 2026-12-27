@@ -2,6 +2,7 @@ using DragonVu.Application.Features.Chapters.Queries.GetChapters;
 using DragonVu.Application.Features.Statistics.Queries.GetLeaderboard;
 using DragonVu.Application.Features.Subjects.Queries.GetSubjects;
 using DragonVu.Application.Features.Subjects.Queries.GetSubjectsByUserId;
+using DragonVu.Application.Features.Subjects.Queries.GetSubjectQuestionCounts;
 using DragonVu.Models;
 using DragonVu.Web.Models.Response;
 using LiteBus.Queries.Abstractions;
@@ -29,11 +30,15 @@ namespace DragonVu.Controllers
 
         public IActionResult Index()
         {
-            if (User.Identity.IsAuthenticated)
-            {
-                return RedirectToAction("StartQuiz", "Home");
-            }
-            return View();
+
+                if (User.Identity.IsAuthenticated)
+                {
+                    return RedirectToAction("StartQuiz", "Home");
+                }
+                return View();
+
+           
+
         }
 
         public IActionResult ContactUs()
@@ -43,17 +48,29 @@ namespace DragonVu.Controllers
         [Authorize]
         public async Task<IActionResult> StartQuiz()
         {
-            var chapters = await _queryMediator.QueryAsync(new GetChaptersQuery());
+            try
+            {
+                var chapters = await _queryMediator.QueryAsync(new GetChaptersQuery());
 
-            ViewBag.ChaptersList = chapters;
+                ViewBag.ChaptersList = chapters;
 
-            var userId = _userManager.GetUserId(User);
+                var userId = _userManager.GetUserId(User);
 
-            var subjects = await _queryMediator.QueryAsync(new GetSubjectsByUserIdQuery(userId));
+                var subjects = await _queryMediator.QueryAsync(new GetSubjectsByUserIdQuery(userId));
 
-            ViewBag.Subjects = new SelectList(subjects, "Id", "Name");
+                ViewBag.Subjects = new SelectList(subjects, "Id", "Name");
 
-            return View();
+                var questionCounts = await _queryMediator.QueryAsync(new GetSubjectQuestionCountsQuery());
+
+                ViewBag.SubjectQuestionCounts = questionCounts;
+
+                return View();
+            }
+            catch (InvalidOperationException ex)
+            {
+                return RedirectToAction("Login", "Account"); ;
+            }
+
         }
 
         [Authorize]

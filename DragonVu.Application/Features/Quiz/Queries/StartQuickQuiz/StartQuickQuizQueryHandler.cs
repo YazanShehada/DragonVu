@@ -9,7 +9,6 @@ namespace DragonVu.Application.Features.Quiz.Queries.StartQuickQuiz;
 public sealed class StartQuickQuizQueryHandler
     : IQueryHandler<StartQuickQuizQuery, StepQuizVM?>
 {
-    private const int QuestionCount = 10;
 
     private readonly AppDbContext _context;
 
@@ -22,10 +21,18 @@ public sealed class StartQuickQuizQueryHandler
         StartQuickQuizQuery query,
         CancellationToken cancellationToken = default)
     {
-        var questionIds = await _context.questions
+        
+
+        IQueryable<Question> questionsQuery = _context.questions
             .Where(q => q.SubjectId == query.SubjectId && q.Status == QuestionStatus.Approved && (query.ChapterId == null || q.ChapterId == query.ChapterId))
-            .OrderBy(q => Guid.NewGuid())
-            .Take(QuestionCount)
+            .OrderBy(q => Guid.NewGuid());
+
+        if (query.QuestionCount is > 0)
+        {
+            questionsQuery = questionsQuery.Take(query.QuestionCount.Value);
+        }
+
+        var questionIds = await questionsQuery
             .Select(q => q.Id)
             .ToListAsync(cancellationToken);
 

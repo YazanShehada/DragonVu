@@ -9,8 +9,6 @@ namespace DragonVu.Application.Features.Quiz.Command.SubmitQuizStep;
 public sealed class SubmitQuizStepCommandHandler
     : ICommandHandler<SubmitQuizStepCommand, QuizStepResult>
 {
-    private const int PointsPerCorrectAnswer = 10;
-
     private readonly AppDbContext _context;
 
     public SubmitQuizStepCommandHandler(AppDbContext context)
@@ -50,7 +48,8 @@ public sealed class SubmitQuizStepCommandHandler
 
         if (model.SelectedAnswer == question.CorrectAnswer)
         {
-            model.Score += PointsPerCorrectAnswer;
+            // Score holds the number of correct answers during the quiz.
+            model.Score += 1;
             return await AdvanceAsync(command, model, cancellationToken);
         }
 
@@ -71,8 +70,13 @@ public sealed class SubmitQuizStepCommandHandler
 
         if (model.CurrentIndex >= model.QuestionIds.Count)
         {
-            await SaveResultAsync(command, model, cancellationToken);
-            return new QuizStepResult(null, model.Score);
+            // Convert correct answers to a score out of 100.
+            var finalScore = (int)Math.Round(
+                model.Score * 100.0 / model.QuestionIds.Count,
+                MidpointRounding.AwayFromZero);
+
+            await SaveResultAsync(command, model, finalScore, cancellationToken);
+            return new QuizStepResult(null, finalScore);
         }
 
         model.CurrentQuestion = await _context.questions
@@ -88,12 +92,13 @@ public sealed class SubmitQuizStepCommandHandler
     private async Task SaveResultAsync(
         SubmitQuizStepCommand command,
         StepQuizVM model,
+        int finalScore,
         CancellationToken cancellationToken)
     {
         var averageScore = await _context.results
         .Where(r => r.UserId == command.UserId)   // كويزات المستخدم نفسه
         .Select(r => (double?)r.Score)            // الدرجات الفعلية، لا TotalScore
-        .AverageAsync(cancellationToken) ?? model.Score; // أول كويز: درجته هو
+        .AverageAsync(cancellationToken) ?? finalScore; // أول كويز: درجته هو
 
 
 
@@ -101,7 +106,7 @@ public sealed class SubmitQuizStepCommandHandler
         {
             UserId = command.UserId,
             SubjectId = model.SubjectId,
-            Score = model.Score,
+            Score = finalScore,
             CreatedAt = DateTime.Now,
             Name = command.Name,
             UserName = command.UserName,

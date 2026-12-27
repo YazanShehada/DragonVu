@@ -15,6 +15,15 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
     <!-- Site CSS -->
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <script>
+        // تطبيق الثيم المحفوظ قبل الرسم لتجنب وميض الصفحة
+        (function () {
+            var t = localStorage.getItem('theme');
+            if (t === 'dark' || t === 'light') {
+                document.documentElement.setAttribute('data-bs-theme', t);
+            }
+        })();
+    </script>
     <style>
         .cursor-pointer {
         cursor: pointer !important;
@@ -114,20 +123,20 @@
             }
 
             .nav .nav-item a.nav-link.active{
-            color:  black !important;
+            color: var(--bs-body-color) !important;
             background: none;
-            border-bottom: 4px solid black !important;
+            border-bottom: 4px solid var(--bs-body-color) !important;
             padding-bottom:16px !important;
             }
         }
     </style>
 </head>
 
-<body class="bg-light layout-body ">
+<body class="bg-body layout-body ">
 
     <!-- ===== Navbar ===== -->
     <header>
-        <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm ">
+        <nav class="navbar navbar-expand-lg bg-body border-bottom shadow-sm ">
             <div class="container-fluid px-4">
 
                 <!-- Right: Logo & Name -->
@@ -159,6 +168,11 @@
                         </li>
                         <li class="nav-item">
                             <a class="nav-link " asp-area="" asp-controller="Home" asp-action="ContactUs">تواصل معنا</a>
+                        </li>
+                        <li class="nav-item d-flex align-items-center">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" id="themeToggle" aria-label="الوضع الليلي" title="الوضع الليلي">
+                                <i class="bi bi-moon-stars" id="themeIcon"></i>
+                            </button>
                         </li>
                     </ul>
                 </div>
@@ -209,7 +223,7 @@
                             }
                      
                        <li class="nav-item dropdown dropup" id="profile">
-                        <a class="nav-link btn btn-link p-3 text-black text-decoration-none w-100 "
+                        <a class="nav-link btn btn-link p-3 text-body text-decoration-none w-100 "
                            data-bs-toggle="dropdown">
                             <i class="bi bi-person-circle"></i>
                             <small class="text-muted">email@mail.com </small>
@@ -231,13 +245,13 @@
                 </ul>
                 <div class="mt-auto dropdown dropup " id="mprofile">
                       <div class="border-top">
-                          <button class="nav-link btn btn-link p-3 text-black text-decoration-none w-100" id="sidebarToggle">
+                          <button class="nav-link btn btn-link p-3 text-body text-decoration-none w-100" id="sidebarToggle">
                             <i class="bi bi-arrows-collapse-vertical"></i>
                             <span>Collapse</span>
                           </button>
                          
                      </div>
-                    <a class="nav-link btn btn-link p-3 text-black text-decoration-none w-100 " 
+                    <a class="nav-link btn btn-link p-3 text-body text-decoration-none w-100 " 
                        data-bs-toggle="dropdown">
                         <i class="bi bi-person-circle"></i>
                                 <small dir="ltr" class="text-muted">@User.Identity.Name</small>
@@ -295,6 +309,26 @@
             })
         })
 
+    </script>
+    <script>
+        (function () {
+            var btn = document.getElementById('themeToggle');
+            if (!btn) return;
+            var icon = document.getElementById('themeIcon');
+            function sync() {
+                var dark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+                icon.className = dark ? 'bi bi-sun' : 'bi bi-moon-stars';
+                btn.title = dark ? 'الوضع النهاري' : 'الوضع الليلي';
+                btn.setAttribute('aria-label', btn.title);
+            }
+            btn.addEventListener('click', function () {
+                var next = document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+                document.documentElement.setAttribute('data-bs-theme', next);
+                localStorage.setItem('theme', next);
+                sync();
+            });
+            sync();
+        })();
     </script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

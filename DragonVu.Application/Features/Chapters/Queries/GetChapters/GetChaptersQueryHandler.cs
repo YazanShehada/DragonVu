@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 namespace DragonVu.Application.Features.Chapters.Queries.GetChapters;
 
 public sealed class GetChaptersQueryHandler
-    : IQueryHandler<GetChaptersQuery, IReadOnlyList<Chapter>>
+    : IQueryHandler<GetChaptersQuery, IReadOnlyList<ChaptersResponse>>
 {
     private readonly AppDbContext _context;
 
@@ -15,14 +15,17 @@ public sealed class GetChaptersQueryHandler
         _context = context;
     }
 
-    public async Task<IReadOnlyList<Chapter>> HandleAsync(
+    public async Task<IReadOnlyList<ChaptersResponse>> HandleAsync(
         GetChaptersQuery query,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default
+    )
     {
-        return await _context.Chapters
-            .Include(c => c.Subject)
-            .OrderBy(c => c.SubjectId)
+        var chapterResponses = await _context
+            .Chapters.OrderBy(c => c.SubjectId)
             .ThenBy(c => c.Number)
+            .Select(c => new ChaptersResponse { Chapters = c, QuestionCount = c.Questions.Count(q => q.Status == QuestionStatus.Approved) })
             .ToListAsync(cancellationToken);
+
+        return chapterResponses;
     }
 }

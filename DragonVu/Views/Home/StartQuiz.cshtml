@@ -1,7 +1,11 @@
-﻿@using DragonVu.Enums
+﻿@using DragonVu.Application.Features.Chapters.Queries.GetChapters
+@using DragonVu.Enums
+@using Microsoft.AspNetCore.Mvc.Rendering
 @{
     Layout = "_UserLayout";
     ViewData["Title"] = "الاختبارات";
+
+    var subjectQuestionCounts = (Dictionary<int, int>)(ViewBag.SubjectQuestionCounts ?? new Dictionary<int, int>());
 }
 
 <div class="container-fluid mt-5 pb-5">
@@ -26,28 +30,49 @@
 
                             <select name="subjectId"
                                     id="SubjectId"
-                                    class="form-select mb-2"
-                                    asp-items="ViewBag.Subjects">
+                                    class="form-select mb-2">
                                 <option value="">-- اختر المادة --</option>
+                                @foreach (var subject in (IEnumerable<SelectListItem>)ViewBag.Subjects)
+                                {
+                                    var questionCount = int.TryParse(subject.Value, out var subjectId)
+                                        && subjectQuestionCounts.TryGetValue(subjectId, out var count)
+                                        ? count
+                                        : 0;
+
+                                    <option value="@subject.Value" data-question-count="@questionCount">@subject.Text</option>
+                                }
                             </select>
 
-                            <select   name="chapterId" id="ChapterId" class="form-select">
-                                <option value="">-- الكل --</option>
-                                @foreach (var ch in (IEnumerable<Chapter>)ViewBag.ChaptersList)
+                            <select name="chapterId" id="ChapterId" class="form-select mb-2">
+                                <option value="">-- كل الفصول --</option>
+
+                                @foreach (var ch in (IEnumerable<ChaptersResponse>)ViewBag.ChaptersList)
                                 {
-                                    <option value="@ch.Id" data-subject-id="@ch.SubjectId" hidden>
-                                        @ch.Number - @ch.Name
+                                    <option value="@ch.Chapters?.Id"
+                                            data-subject-id="@ch.Chapters?.SubjectId"
+                                            data-question-count="@ch.QuestionCount"
+                                            hidden>
+
+                                        @ch.Chapters?.Number - @ch.Chapters?.Name - @ch.QuestionCount
+
                                     </option>
                                 }
                             </select>
 
-                            <button type="button" id="btncan" onclick="hide()" class="btn btn-danger">
-                                الغاء
-                            </button>
+                            <select name="questionsCount" id="QuestionsCount" class="form-select mb-2">
+                                <option value="">-- كل الأسئلة --</option>
+                            </select>
 
-                            <button type="submit" class="btn btn-success">
-                                ابدأ
-                            </button>
+                            <div class="mt-1">
+                                <button type="button" id="btncan" onclick="hide()" class="btn btn-danger">
+                                    الغاء
+                                </button>
+
+                                <button type="submit" class="btn btn-success">
+                                    ابدأ
+                                </button>
+                           </div>
+                            
 
                         </form>
                     </div>
@@ -105,20 +130,68 @@
 
     </div>
 </div>
+
+
 <script>
 
-     const subjectSelect = document.getElementById('SubjectId');
-        const chapterSelect = document.getElementById('ChapterId');
+    const subjectSelect = document.getElementById('SubjectId');
+    const chapterSelect = document.getElementById('ChapterId');
+    const questionsCountSelect = document.getElementById('QuestionsCount');
 
-        subjectSelect.addEventListener('change', function() {
-            const selectedSubjectId = this.value;
-            chapterSelect.value = '';
+    function fillQuestionsCount(questionCount) {
 
-            for (const opt of chapterSelect.options) {
-                if (!opt.value) continue;
-                opt.hidden = !(selectedSubjectId && opt.dataset.subjectId === selectedSubjectId);
-            }
-        });
+        questionsCountSelect.innerHTML =
+            '<option value="">-- كل الأسئلة --</option>';
+
+        if (!questionCount || questionCount < 5) return;
+
+        const step = questionCount > 100 ? 10 : 5;
+
+        for (let count = step; count <= questionCount; count += step) {
+
+            const option = document.createElement('option');
+
+            option.value = count;
+            option.textContent = count;
+
+            questionsCountSelect.appendChild(option);
+        }
+    }
+
+    function getAvailableQuestionsCount() {
+
+        const selectedOption = chapterSelect.value
+            ? chapterSelect.selectedOptions[0]
+            : subjectSelect.selectedOptions[0];
+
+        const questionCount = parseInt(selectedOption.dataset.questionCount);
+
+        return isNaN(questionCount) ? 0 : questionCount;
+    }
+
+    subjectSelect.addEventListener('change', function() {
+
+        chapterSelect.value = '';
+
+        const selectedSubjectId = this.value;
+
+        for (const opt of chapterSelect.options) {
+
+            if (!opt.value) continue;
+
+            opt.hidden = !(
+                selectedSubjectId &&
+                opt.dataset.subjectId === selectedSubjectId
+            );
+        }
+
+        fillQuestionsCount(getAvailableQuestionsCount());
+    });
+
+    chapterSelect.addEventListener('change', function() {
+
+        fillQuestionsCount(getAvailableQuestionsCount());
+    });
 
 
 

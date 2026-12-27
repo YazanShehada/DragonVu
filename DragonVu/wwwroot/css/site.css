@@ -136,3 +136,70 @@ html, body {
 .flex-fill {
     flex: 1;
 }
+
+/* ===== Dark Mode (Bootstrap 5.3 color modes) ===== */
+[data-bs-theme="dark"] .btn:focus,
+[data-bs-theme="dark"] .btn:active:focus,
+[data-bs-theme="dark"] .btn-link.nav-link:focus,
+[data-bs-theme="dark"] .form-control:focus,
+[data-bs-theme="dark"] .form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem #212529, 0 0 0 0.25rem #258cfb;
+}
+
+[data-bs-theme="dark"] .navbar .nav-link {
+    color: #e9ecef;
+}
+
+[data-bs-theme="dark"] .navbar .nav-link.active {
+    color: #5eead4;
+    border-bottom-color: #5eead4;
+}
+
+[data-bs-theme="dark"] .btn-outline-secondary {
+    color: #e9ecef;
+    --bs-btn-border-color: #e9ecef;
+    --bs-btn-hover-color: #212529;
+    --bs-btn-hover-bg: #e9ecef;
+    --bs-btn-hover-border-color: #e9ecef;
+    --bs-btn-active-bg: #e9ecef;
+    --bs-btn-active-border-color: #e9ecef;
+}
+
+[data-bs-theme="dark"] .hero-section {
+    background: linear-gradient(to left, #1a1d21, #101418);
+}
+
+[data-bs-theme="dark"] .hero-line {
+    background-color: #e9ecef;
+}
+
+[data-bs-theme="dark"] .hero-subtitle {
+    color: #adb5bd;
+}
+
+[data-bs-theme="dark"] .services-section {
+    background-color: #212529;
+}
+
+[data-bs-theme="dark"] .service-card {
+    background: #2b3035;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+
+[data-bs-theme="dark"] .service-icon {
+    background-color: #1c3a5e;
+}
+
+/* ContactUs page */
+[data-bs-theme="dark"] .developer-section {
+    background-color: #1a1d21;
+}
+
+[data-bs-theme="dark"] .developer-card {
+    background: #2b3035;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+}
+
+[data-bs-theme="dark"] .developer-desc {
+    color: #adb5bd;
+}

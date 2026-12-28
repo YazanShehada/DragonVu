@@ -1,4 +1,5 @@
-﻿@model Chapter
+﻿@using DragonVu.Application.Features.Chapters.Queries.GetChapters
+@model Chapter
 
 @{
     ViewData["Title"] = "الفصول";
@@ -38,21 +39,21 @@
                     </thead>
                     <tbody>
                         @{
-                            var chapters = ViewBag.Chapters as IReadOnlyList<Chapter>;
+                            var chapters = ViewBag.Chapters as IReadOnlyList<ChaptersResponse>;
 
                             if (chapters != null && chapters.Any())
                             {
                                 foreach (var chapter in chapters)
                                 {
                                     <tr>
-                                        <td class="fw-semibold">@chapter.Name</td>
-                                        <td>@chapter.Number</td>
-                                        <td>@(chapter.Subject?.Name ?? "-")</td>
-                                        <td>@chapter.CreatedAt.ToShortDateString()</td>
+                                        <td class="fw-semibold">@chapter.Chapters?.Name</td>
+                                        <td>@chapter.Chapters?.Number</td>
+                                        <td>@(chapter.Chapters?.Subject?.Name ?? "-")</td>
+                                        <td>@chapter.Chapters?.CreatedAt.ToShortDateString()</td>
                                         <td>
                                             <form asp-controller="Management"
                                                   asp-action="DeleteChapter"
-                                                  asp-route-id="@chapter.Id"
+                                                  asp-route-id="@chapter.Chapters?.Id"
                                                   method="post"
                                                   onsubmit="return confirm('هل أنت متأكد من حذف هذا الفصل؟');">
                                                 <button type="submit" class="btn btn-danger">
@@ -63,10 +64,10 @@
                                         <td>
                                             <button type="button"
                                                     class="btn btn-success edit-btn"
-                                                    data-id="@chapter.Id"
-                                                    data-name="@chapter.Name"
-                                                    data-number="@chapter.Number"
-                                                    data-subject="@chapter.SubjectId">
+                                                    data-id="@chapter.Chapters?.Id"
+                                                    data-name="@chapter.Chapters?.Name"
+                                                    data-number="@chapter.Chapters?.Number"
+                                                    data-subject="@chapter.Chapters?.SubjectId">
                                                 <i class="bi bi-pencil-square"></i>
                                             </button>
                                         </td>

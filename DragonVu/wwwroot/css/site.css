@@ -137,6 +137,19 @@ html, body {
     flex: 1;
 }
 
+/* ===== Logo switch per theme ===== */
+.logo-dark {
+    display: none;
+}
+
+[data-bs-theme="dark"] .logo-light {
+    display: none;
+}
+
+[data-bs-theme="dark"] .logo-dark {
+    display: inline-block;
+}
+
 /* ===== Dark Mode (Bootstrap 5.3 color modes) ===== */
 [data-bs-theme="dark"] .btn:focus,
 [data-bs-theme="dark"] .btn:active:focus,

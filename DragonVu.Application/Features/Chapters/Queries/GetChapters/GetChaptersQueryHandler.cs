@@ -23,6 +23,7 @@ public sealed class GetChaptersQueryHandler
         var chapterResponses = await _context
             .Chapters.OrderBy(c => c.SubjectId)
             .ThenBy(c => c.Number)
+            .Include(s => s.Subject)
             .Select(c => new ChaptersResponse { Chapters = c, QuestionCount = c.Questions.Count(q => q.Status == QuestionStatus.Approved) })
             .ToListAsync(cancellationToken);
 
